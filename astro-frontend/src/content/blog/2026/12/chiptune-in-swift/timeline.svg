@@ -1,14 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="100%" role="img" aria-label="The 20-second theme as four lanes: tune, chords, bass and drums. They all play from 0 to 13 seconds. At 13 seconds, the breakdown, the tune, bass and drums stop, the chords switch to a softer sound, and a noise sweep rises. At 14 seconds, the drop, everything comes back." fill="none" stroke="var(--illo-ink, #3b0d1a)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:2rem auto;padding:3%;box-sizing:border-box;border-radius:12px;background:var(--illo-paper, #fbf1e4)">
-<rect x="130" y="52" width="318.5" height="34" rx="6" fill="var(--illo-blue, #8fd0f0)"/>
-  <rect x="473" y="52" width="147" height="34" rx="6" fill="var(--illo-blue, #8fd0f0)"/>
-  <rect x="130" y="102" width="318.5" height="34" rx="6" fill="var(--illo-gold, #ffd166)"/>
-  <rect x="448.5" y="102" width="24.5" height="34" rx="6" fill="var(--illo-surface, #fff)"/>
-  <rect x="473" y="102" width="147" height="34" rx="6" fill="var(--illo-gold, #ffd166)"/>
-  <rect x="130" y="152" width="318.5" height="34" rx="6" fill="var(--illo-pink, #f4a3b5)"/>
-  <rect x="473" y="152" width="147" height="34" rx="6" fill="var(--illo-pink, #f4a3b5)"/>
-  <rect x="130" y="202" width="318.5" height="34" rx="6" fill="var(--illo-shade-strong, #d9c3a8)"/>
-  <rect x="473" y="202" width="147" height="34" rx="6" fill="var(--illo-shade-strong, #d9c3a8)"/>
-  <path d="M448.5 236L473 202V236Z" fill="var(--illo-shade, #ead9c4)"/>
+<g data-lane="tune"><rect x="130" y="52" width="318.5" height="34" rx="6" fill="var(--illo-blue, #8fd0f0)"/><rect x="473" y="52" width="147" height="34" rx="6" fill="var(--illo-blue, #8fd0f0)"/></g>
+  <g data-lane="chords"><rect x="130" y="102" width="318.5" height="34" rx="6" fill="var(--illo-gold, #ffd166)"/><rect x="448.5" y="102" width="24.5" height="34" rx="6" fill="var(--illo-surface, #fff)"/><rect x="473" y="102" width="147" height="34" rx="6" fill="var(--illo-gold, #ffd166)"/></g>
+  <g data-lane="bass"><rect x="130" y="152" width="318.5" height="34" rx="6" fill="var(--illo-pink, #f4a3b5)"/><rect x="473" y="152" width="147" height="34" rx="6" fill="var(--illo-pink, #f4a3b5)"/></g>
+  <g data-lane="drums"><rect x="130" y="202" width="318.5" height="34" rx="6" fill="var(--illo-shade-strong, #d9c3a8)"/><rect x="473" y="202" width="147" height="34" rx="6" fill="var(--illo-shade-strong, #d9c3a8)"/></g>
+  <path data-lane="transitions" d="M448.5 236L473 202V236Z" fill="var(--illo-shade, #ead9c4)"/>
   <path d="M448.5 40V258M473 40V258" stroke="var(--illo-accent, #af1440)" stroke-dasharray="2 7"/>
   <path d="M130 28H620" stroke-width="1.5"/>
   <path d="M130 23V33M179 23V33M228 23V33M277 23V33M326 23V33M375 23V33M424 23V33M473 23V33M522 23V33M571 23V33M620 23V33" stroke-width="1.5"/>
@@ -27,4 +22,5 @@
     <text x="481" y="284">14 s</text>
     <text x="481" y="308">drop</text>
   </g>
+  <path data-playhead data-x0="130" data-per-second="24.5" d="M130 40V258" stroke="var(--illo-accent, #af1440)" stroke-width="3" visibility="hidden"/>
 </svg>

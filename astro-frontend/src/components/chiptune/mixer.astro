@@ -1,0 +1,266 @@
+---
+// Plays the theme from one file per instrument, all in step, with a button to turn each one on and off.
+// The slot is the timeline drawing. Its data-lane groups dim when their instrument is off, and its
+// data-playhead line follows the music.
+export interface Props {
+  stems: { id: string; label: string; src: string; colour: string }[];
+  seconds: number;
+}
+
+const { stems, seconds } = Astro.props;
+---
+
+<figure class="mixer" data-mixer data-seconds={seconds}>
+  <slot />
+  <div class="transport">
+    <button type="button" class="play" aria-label="Play" data-play-button>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="icon-play" d="M8 5.5v13l10.5-6.5z"></path>
+        <path class="icon-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
+      </svg>
+    </button>
+    <input type="range" min="0" max={seconds} step="0.01" value="0" aria-label="Position in the theme" data-seek />
+    <output class="time" data-time>0:00</output>
+  </div>
+  <div class="stems" role="group" aria-label="Instruments">
+    {
+      stems.map(({ id, label, src, colour }) => (
+        <button type="button" aria-pressed="true" data-stem={id} data-src={src} style={`--stem: ${colour}`}>
+          {label}
+        </button>
+      ))
+    }
+  </div>
+</figure>
+
+<style>
+  .mixer {
+    margin: 2rem 0;
+    border-radius: 12px;
+    background: var(--illo-paper);
+    color: var(--illo-ink);
+    padding-bottom: 3%;
+  }
+
+  .mixer :global(svg[role]) {
+    margin: 0 !important;
+  }
+
+  .transport,
+  .stems {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0 3%;
+  }
+
+  .transport {
+    align-items: center;
+  }
+
+  .play {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2.5px solid currentColor;
+    border-radius: 50%;
+    background: var(--illo-surface);
+    cursor: pointer;
+  }
+
+  .play svg {
+    width: 1.25rem;
+    fill: currentColor;
+  }
+
+  .play .icon-pause,
+  .mixer.is-playing .play .icon-play {
+    display: none;
+  }
+
+  .mixer.is-playing .play .icon-pause {
+    display: inline;
+  }
+
+  .play[aria-busy="true"] {
+    opacity: 0.6;
+  }
+
+  input[type="range"] {
+    flex-grow: 1;
+    min-width: 0;
+    accent-color: var(--illo-accent);
+  }
+
+  .time {
+    width: 2.5rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .stems {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .stems button {
+    padding: 0.25rem 0.85rem;
+    border: 2.5px solid currentColor;
+    border-radius: 999px;
+    background: var(--stem);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .stems button[aria-pressed="false"] {
+    background: transparent;
+    border-style: dashed;
+    text-decoration: line-through;
+  }
+
+  .play:focus-visible,
+  .stems button:focus-visible,
+  input[type="range"]:focus-visible {
+    outline: 3px solid var(--illo-accent);
+    outline-offset: 2px;
+  }
+
+  .mixer :global([data-lane]) {
+    transition: opacity 0.2s;
+  }
+
+  .mixer :global([data-lane].is-off) {
+    opacity: 0.25;
+  }
+</style>
+
+<script>
+  import { audio } from "./synth";
+
+  const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-mixer]")) {
+    const seconds = Number(root.dataset.seconds);
+    const button = root.querySelector<HTMLButtonElement>("[data-play-button]")!;
+    const seek = root.querySelector<HTMLInputElement>("[data-seek]")!;
+    const time = root.querySelector<HTMLOutputElement>("[data-time]")!;
+    const drawing = root.querySelector<SVGSVGElement>("svg")!;
+    const playhead = drawing.querySelector<SVGGraphicsElement>("[data-playhead]")!;
+    const x0 = Number(playhead.dataset.x0);
+    const perSecond = Number(playhead.dataset.perSecond);
+    const toggles = [...root.querySelectorAll<HTMLButtonElement>("[data-stem]")];
+
+    let loading: Promise<void> | undefined;
+    let output: GainNode | undefined;
+    const buffers = new Map<string, AudioBuffer>();
+    const gains = new Map<string, GainNode>();
+    let sources: AudioBufferSourceNode[] = [];
+    let offset = 0;
+    let startedAt = 0;
+    let playing = false;
+
+    // The stems add up to more than full scale in places, so the sum goes through tanh, as the Swift script's does.
+    const load = () =>
+      (loading ??= (async () => {
+        const ctx = audio();
+        const clip = ctx.createWaveShaper();
+        clip.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh(((i - 512) / 512) * 2));
+        // The curve covers -2 to 2, so the input is halved to fit it.
+        output = ctx.createGain();
+        output.gain.value = 0.5;
+        output.connect(clip).connect(ctx.destination);
+        await Promise.all(
+          toggles.map(async (toggle) => {
+            const id = toggle.dataset.stem!;
+            const data = await (await fetch(toggle.dataset.src!)).arrayBuffer();
+            buffers.set(id, await ctx.decodeAudioData(data));
+            const gain = ctx.createGain();
+            gain.gain.value = toggle.getAttribute("aria-pressed") === "true" ? 1 : 0;
+            gain.connect(output!);
+            gains.set(id, gain);
+          }),
+        );
+      })());
+
+    const position = () => (playing ? (offset + audio().currentTime - startedAt) % seconds : offset);
+
+    const start = () => {
+      const ctx = audio();
+      startedAt = ctx.currentTime + 0.05;
+      sources = [...buffers].map(([id, buffer]) => {
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        // The theme is written to loop, as TikTok replays it.
+        source.loop = true;
+        source.loopEnd = seconds;
+        source.connect(gains.get(id)!);
+        source.start(startedAt, offset);
+        return source;
+      });
+    };
+
+    const stop = () => {
+      for (const source of sources) source.stop();
+      sources = [];
+    };
+
+    const draw = () => {
+      const now = position();
+      playhead.setAttribute("transform", `translate(${(now * perSecond).toFixed(2)} 0)`);
+      playhead.setAttribute("visibility", playing || now > 0 ? "visible" : "hidden");
+      if (document.activeElement !== seek) seek.value = String(now);
+      time.textContent = clock(now);
+      if (playing) requestAnimationFrame(draw);
+    };
+
+    const moveTo = (to: number) => {
+      const wasPlaying = playing;
+      if (wasPlaying) stop();
+      offset = Math.min(Math.max(to, 0), seconds - 0.01);
+      playing = false;
+      if (wasPlaying) {
+        start();
+        playing = true;
+      }
+      draw();
+    };
+
+    button.addEventListener("click", async () => {
+      if (playing) {
+        offset = position();
+        stop();
+        playing = false;
+      } else {
+        button.setAttribute("aria-busy", "true");
+        await load();
+        button.removeAttribute("aria-busy");
+        start();
+        playing = true;
+      }
+      root.classList.toggle("is-playing", playing);
+      button.setAttribute("aria-label", playing ? "Pause" : "Play");
+      draw();
+    });
+
+    seek.addEventListener("input", () => moveTo(Number(seek.value)));
+
+    // Pressing the drawing moves the music to that point.
+    drawing.addEventListener("click", (event) => {
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(drawing.getScreenCTM()!.inverse());
+      moveTo((point.x - x0) / perSecond);
+    });
+
+    for (const toggle of toggles) {
+      toggle.addEventListener("click", () => {
+        const on = toggle.getAttribute("aria-pressed") !== "true";
+        const id = toggle.dataset.stem!;
+        toggle.setAttribute("aria-pressed", String(on));
+        drawing.querySelector(`[data-lane="${id}"]`)?.classList.toggle("is-off", !on);
+        // A short ramp, because switching a sound off instantly clicks.
+        gains.get(id)?.gain.setTargetAtTime(on ? 1 : 0, audio().currentTime, 0.01);
+      });
+    }
+  }
+</script>

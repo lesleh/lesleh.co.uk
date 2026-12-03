@@ -62,6 +62,23 @@
   .astro-code {
     background-color: light-dark(#24292e, var(--illo-paper)) !important;
   }
+
+  /* Moves part of an illustration left by one repeat of its pattern, over and over. */
+  .illo-scroll {
+    animation: illo-scroll var(--illo-scroll-time) linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .illo-scroll {
+      animation: none;
+    }
+  }
+}
+
+@keyframes illo-scroll {
+  to {
+    transform: translateX(var(--illo-scroll-distance));
+  }
 }
 
 /* Prose uses the page text colour, with the accent for headings and links. */

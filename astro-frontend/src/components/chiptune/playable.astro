@@ -1,0 +1,77 @@
+---
+// Turns the parts of a drawing marked with data-play into buttons that play that sound from synth.ts.
+// With `caption`, the data-caption of the last part pressed shows under the drawing.
+export interface Props {
+  caption?: boolean;
+}
+
+const { caption = false } = Astro.props;
+---
+
+<div class="playable" data-playable>
+  <slot />
+  {caption && <p class="caption" aria-live="polite" data-caption-text />}
+</div>
+
+<style>
+  .playable :global([data-play]) {
+    cursor: pointer;
+  }
+
+  .playable :global([data-play]:focus) {
+    outline: none;
+  }
+
+  .playable :global([data-play]:focus-visible) {
+    stroke: var(--illo-accent);
+    stroke-width: 4;
+  }
+
+  .playable :global([data-play].is-playing) {
+    stroke: var(--illo-accent);
+  }
+
+  .playable :global([data-play^="note-"].is-playing > rect) {
+    fill: var(--illo-blue);
+  }
+
+  .caption {
+    margin: -1.25rem 0 2rem;
+    min-height: 1.75em;
+    text-align: center;
+  }
+</style>
+
+<script>
+  import { sounds } from "./synth";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-playable]")) {
+    // The drawing stops being one image once its parts are buttons.
+    root.querySelector("svg")?.setAttribute("role", "group");
+    const caption = root.querySelector("[data-caption-text]");
+
+    for (const part of root.querySelectorAll<SVGElement>("[data-play]")) {
+      part.setAttribute("role", "button");
+      part.setAttribute("tabindex", "0");
+      let playing = 0;
+
+      const play = () => {
+        const sound = sounds[part.dataset.play ?? ""];
+        if (!sound) return;
+        playing++;
+        part.classList.add("is-playing");
+        sound().play(() => {
+          if (--playing === 0) part.classList.remove("is-playing");
+        });
+        if (caption && part.dataset.caption) caption.textContent = part.dataset.caption;
+      };
+
+      part.addEventListener("click", play);
+      part.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        play();
+      });
+    }
+  }
+</script>

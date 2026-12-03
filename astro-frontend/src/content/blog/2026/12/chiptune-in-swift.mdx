@@ -5,7 +5,14 @@ date: "2026-12-03"
 image: ./chiptune-in-swift/timeline.png
 ---
 
+import Mixer from "../../../../components/chiptune/mixer.astro";
+import Playable from "../../../../components/chiptune/playable.astro";
+import bass from "./chiptune-in-swift/bass.mp3";
+import chords from "./chiptune-in-swift/chords.mp3";
 import Clicks from "./chiptune-in-swift/clicks.svg";
+import drums from "./chiptune-in-swift/drums.mp3";
+import transitions from "./chiptune-in-swift/transitions.mp3";
+import tune from "./chiptune-in-swift/tune.mp3";
 import Keyboard from "./chiptune-in-swift/keyboard.svg";
 import Loop from "./chiptune-in-swift/loop.svg";
 import Mixing from "./chiptune-in-swift/mixing.svg";
@@ -42,7 +49,11 @@ Every instrument is built from the same few shapes the NES had to work with, whi
 - noise, which is just random numbers, for the drums
 - a sine wave for the kick drum
 
-<Waves />
+Press a card to hear a bar of each one.
+
+<Playable>
+  <Waves />
+</Playable>
 
 Each note also fades out, by multiplying the wave by a curve that drops away. A fast fade sounds like a pluck and a slow one rings on.
 
@@ -54,9 +65,11 @@ The notes are MIDI note numbers, where 60 is middle C and each step up is a semi
 func midi(_ note: Int) -> Double { 440 * pow(2, Double(note - 69) / 12) }
 ```
 
-Note 69 is the A that orchestras tune to, at 440 Hz. Twelve notes up doubles the frequency, which is an octave.
+Note 69 is the A that orchestras tune to, at 440 Hz. Twelve notes up doubles the frequency, which is an octave. Press a key to hear it.
 
-<Keyboard />
+<Playable caption>
+  <Keyboard />
+</Playable>
 
 So the whole score fits in a few arrays:
 
@@ -76,8 +89,6 @@ The tune is about as simple as tunes get. Each bar hits a note from the chord, s
 
 The chords don't play as chords either. They play as an arpeggio, one note at a time, 8 notes a second, running up the chord's three notes and the same three an octave higher, then partway back down. The bass plays each chord's root note and bounces between it and the note an octave above.
 
-The script also writes each instrument to its own file, and on their own they all sound pretty basic. It's only stacked up that it turns into something.
-
 ## The drums are a falling sine and some noise
 
 The kick drum is a sine wave that drops from 160 Hz to 45 Hz in 80 milliseconds and fades out fast. That falling pitch is most of what makes it sound like a kick.
@@ -90,7 +101,20 @@ The noise comes from a tiny random number generator with a fixed starting value,
 
 Every video has its payoff at 14 seconds, and the music builds to it. At 13 seconds the drums, bass and tune stop, and the chords switch from the thin square wave to the softer triangle. A noise sweep rises underneath, and a snare roll gets louder into the drop. At 14 seconds there's a crash and everything comes back in.
 
-<Timeline />
+The script also writes each instrument to its own file, and on their own they all sound pretty basic. It's only stacked up that it turns into something. Play it below and switch the instruments on and off, or press the timeline to jump to the drop.
+
+<Mixer
+  seconds={20}
+  stems={[
+    { id: "tune", label: "Tune", src: tune, colour: "var(--illo-blue)" },
+    { id: "chords", label: "Chords", src: chords, colour: "var(--illo-gold)" },
+    { id: "bass", label: "Bass", src: bass, colour: "var(--illo-pink)" },
+    { id: "drums", label: "Drums", src: drums, colour: "var(--illo-shade-strong)" },
+    { id: "transitions", label: "Crashes and risers", src: transitions, colour: "var(--illo-shade)" },
+  ]}
+>
+  <Timeline />
+</Mixer>
 
 This turned out to be the most useful part for TikTok, because every video gets cut to it. The cat swats on the beat, the reveal goes on the drop, and the sound effects land in time with the music.
 
@@ -106,9 +130,11 @@ The fix was to swap the last 2 bars for a turnaround, G minor then C7. C7 pulls 
 
 The bass clicked between notes. A speaker follows the numbers, so a sudden jump from one sample to the next jerks the speaker, and you hear that as a click. A triangle wave starts at its peak, so every bass note started with a jump, and every note was cut off mid-wave, which is another one. At bass note changes the samples jumped 35 times further than anywhere inside a note.
 
-The fix is a 3 millisecond fade at each end of every note. That's far too short to hear as a fade, but it's enough to stop the jump.
+The fix is a 3 millisecond fade at each end of every note. That's far too short to hear as a fade, but it's enough to stop the jump. Press each version to hear the difference.
 
-<Clicks />
+<Playable>
+  <Clicks />
+</Playable>
 
 ## Phone speakers
 
