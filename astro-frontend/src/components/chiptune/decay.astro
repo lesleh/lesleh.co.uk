@@ -1,5 +1,5 @@
 ---
-// A card for trying decay rates: a slider, the volume curve it gives, and a button that plays a note with it.
+// A card for trying decay rates: a slider, the note's wave shrinking at that rate, and a button that plays it.
 export interface Props {
   rate?: number;
 }
@@ -8,21 +8,24 @@ const { rate = 5 } = Astro.props;
 ---
 
 <figure class="decay" data-decay data-rate={rate}>
-  <svg viewBox="0 0 480 190" role="img" aria-label="The volume of the note over its first second, for the chosen rate" data-decay-drawing>
-    <path data-curve fill="var(--illo-blue)" stroke="var(--illo-ink)" stroke-width="2.5" stroke-linejoin="round"></path>
+  <svg viewBox="0 0 480 200" role="img" aria-label="The note's square wave over its first second, shrinking at the chosen rate" data-decay-drawing>
+    <path data-shape fill="var(--illo-blue)"></path>
+    <path d="M40 90H460" stroke="var(--illo-ink)" stroke-width="1" stroke-opacity=".4"></path>
+    <path data-wave fill="none" stroke="var(--illo-ink)" stroke-width="1.5" stroke-linejoin="round"></path>
+    <path data-outline fill="none" stroke="var(--illo-accent)" stroke-width="2" stroke-linecap="round"></path>
     <path
-      d="M40 150H460M40 145v10M250 145v10M460 145v10"
+      d="M40 168H460M40 163v10M250 163v10M460 163v10"
       stroke="var(--illo-ink)"
       stroke-width="1.5"
       stroke-linecap="round"
       fill="none"></path>
-    <path data-half stroke="var(--illo-accent)" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round" fill="none"
+    <path data-half stroke="var(--illo-ink)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" fill="none"
     ></path>
-    <text data-half-label fill="var(--illo-accent)" font-size="16" font-weight="700" y="22">half volume</text>
+    <text data-half-label fill="var(--illo-ink)" font-size="16" font-weight="700" y="20">half volume</text>
     <g fill="var(--illo-ink)" font-size="16">
-      <text x="40" y="178" text-anchor="middle">0</text>
-      <text x="250" y="178" text-anchor="middle">0.5 s</text>
-      <text x="460" y="178" text-anchor="end">1 s</text>
+      <text x="40" y="194" text-anchor="middle">0</text>
+      <text x="250" y="194" text-anchor="middle">0.5 s</text>
+      <text x="460" y="194" text-anchor="end">1 s</text>
     </g>
   </svg>
   <div class="controls">
@@ -96,27 +99,40 @@ const { rate = 5 } = Astro.props;
 <script>
   import { decay } from "./synth";
 
-  // The curve spans 1 second from x 40 to x 460, and full volume to silence from y 30 to y 150.
+  // The drawing spans 1 second from x 40 to x 460. The wave swings 60 either side of y 90 at full volume.
   const x = (seconds: number) => 40 + 420 * seconds;
-  const y = (volume: number) => 150 - 120 * volume;
+  const MID = 90;
+  const AMP = 60;
+  // 24 cycles a second, few enough to see each one.
+  const HALF_CYCLE = 1 / 48;
 
   for (const root of document.querySelectorAll<HTMLElement>("[data-decay]")) {
     const slider = root.querySelector<HTMLInputElement>("[data-decay-rate]")!;
     const readout = root.querySelector<HTMLOutputElement>("[data-decay-readout]")!;
-    const curve = root.querySelector<SVGPathElement>("[data-curve]")!;
+    const shape = root.querySelector<SVGPathElement>("[data-shape]")!;
+    const wave = root.querySelector<SVGPathElement>("[data-wave]")!;
+    const outline = root.querySelector<SVGPathElement>("[data-outline]")!;
     const half = root.querySelector<SVGPathElement>("[data-half]")!;
     const halfLabel = root.querySelector<SVGTextElement>("[data-half-label]")!;
 
     const draw = () => {
       const rate = Number(slider.value);
-      const points = Array.from({ length: 211 }, (_, i) => {
-        const seconds = i / 210;
-        return `${x(seconds).toFixed(1)} ${y(Math.exp(-seconds * rate)).toFixed(1)}`;
-      });
-      curve.setAttribute("d", `M40 150L${points.join("L")}L460 150Z`);
+      const height = (seconds: number) => AMP * Math.exp(-seconds * rate);
+      const point = (seconds: number, h: number) => `${x(seconds).toFixed(1)} ${(MID - h).toFixed(1)}`;
+      const top = Array.from({ length: 211 }, (_, i) => point(i / 210, height(i / 210)));
+      const bottom = Array.from({ length: 211 }, (_, i) => point(i / 210, -height(i / 210)));
+      shape.setAttribute("d", `M${top.join("L")}L${bottom.reverse().join("L")}Z`);
+      outline.setAttribute("d", `M${top.join("L")}M${bottom.join("L")}`);
+      // The square wave as steps, each half-cycle at the envelope's height where it starts.
+      const steps = [`M40 ${MID}`];
+      for (let i = 0; i < 48; i++) {
+        const h = (i % 2 ? -1 : 1) * height(i * HALF_CYCLE);
+        steps.push(`L${point(i * HALF_CYCLE, h)}L${point((i + 1) * HALF_CYCLE, h)}`);
+      }
+      wave.setAttribute("d", `${steps.join("")}L460 ${MID}`);
       const halfTime = Math.LN2 / rate;
       const halfX = x(Math.min(halfTime, 1));
-      half.setAttribute("d", `M${halfX} 30V150`);
+      half.setAttribute("d", `M${halfX} 26V154`);
       halfLabel.setAttribute("x", String(halfX));
       halfLabel.setAttribute("text-anchor", halfX > 380 ? "end" : halfX < 100 ? "start" : "middle");
       const text = `Rate ${rate}: half volume after ${halfTime < 0.1 ? `${Math.round(halfTime * 1000)} ms` : `${halfTime.toFixed(2)} s`}`;

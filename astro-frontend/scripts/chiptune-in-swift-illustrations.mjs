@@ -335,41 +335,57 @@ const clicks = svg({
   </g>`,
 });
 
-// 7. How fast each instrument fades: exp(-time * rate) over the first second. Each row plays its sound.
-const decays = [
-  { id: "crash", name: "Crash", rate: 3, colour: SHADE },
-  { id: "tune", name: "Tune", rate: 5, colour: BLUE },
-  { id: "bass", name: "Bass", rate: 6, colour: PINK },
-  { id: "kick", name: "Kick", rate: 16, colour: SHADE_STRONG },
-  { id: "chords", name: "Chords", rate: 18, colour: GOLD },
-  { id: "hat", name: "Hi-hat", rate: 90, colour: SHADE_STRONG },
+// 7. One note, the same square wave, with 4 decay rates. Each row plays that note at its rate.
+const rates = [
+  { rate: 2, note: "rings on" },
+  { rate: 5, note: "the tune" },
+  { rate: 20, note: "a pluck" },
+  { rate: 80, note: "a tick" },
 ];
 const DECAY_X = 200;
 const DECAY_W = 420;
-const DECAY_ROW = 60;
-const DECAY_H = 44;
-const decayRow = ({ id, name, rate, colour }, i) => {
+const DECAY_ROW = 76;
+const DECAY_AMP = 28;
+// 24 cycles a second, few enough to see each one.
+const DECAY_CYCLE = DECAY_W / 24;
+const decayRow = ({ rate, note }, i) => {
   const top = 12 + i * DECAY_ROW;
-  const base = top + 52;
-  const curve = [];
-  for (let x = 0; x <= DECAY_W; x += 2) curve.push([DECAY_X + x, base - DECAY_H * Math.exp((-x / DECAY_W) * rate)]);
-  return `<g data-play="decay-${id}" aria-label="Play the ${name.toLowerCase()}, which fades at rate ${rate}">
+  const mid = top + 36;
+  const env = (x) => DECAY_AMP * Math.exp((-x / DECAY_W) * rate);
+  // The square wave as steps, each half-cycle at the envelope's height where it starts.
+  const wave = [[DECAY_X, mid]];
+  for (let x = 0, sign = 1; x < DECAY_W; x += DECAY_CYCLE / 2, sign = -sign) {
+    const h = sign * env(x);
+    wave.push([DECAY_X + x, mid - h], [DECAY_X + Math.min(x + DECAY_CYCLE / 2, DECAY_W), mid - h]);
+  }
+  wave.push([DECAY_X + DECAY_W, mid]);
+  const outline = (sign) => {
+    const points = [];
+    for (let x = 0; x <= DECAY_W; x += 2) points.push([DECAY_X + x, mid - sign * env(x)]);
+    return points;
+  };
+  const shape = [...outline(1), ...outline(-1).reverse()];
+  return `<g data-play="rate-${rate}" aria-label="Play the note at rate ${rate}, ${note}">
     <rect x="0" y="${top}" width="640" height="${DECAY_ROW}" fill="none" stroke="none" pointer-events="all"/>
-    ${line([[DECAY_X, base], ...curve, [DECAY_X + DECAY_W, base]], `fill="${colour}" stroke-width="2"`)}
+    ${line(shape, `fill="${BLUE}" stroke="none"`)}
+    <path d="M${DECAY_X} ${mid}H${DECAY_X + DECAY_W}" stroke-width="1" stroke-opacity=".4"/>
+    ${line(wave, 'stroke-width="1.5"')}
+    ${line(outline(1), `stroke="${ACCENT}" stroke-width="2"`)}
+    ${line(outline(-1), `stroke="${ACCENT}" stroke-width="2"`)}
     <g fill="${INK}" stroke="none">
-      <text x="20" y="${top + 26}" font-size="20" font-weight="700">${name}</text>
-      <text x="20" y="${top + 50}" font-size="20">rate ${rate}</text>
+      <text x="20" y="${mid - 4}" font-size="20" font-weight="700">rate ${rate}</text>
+      <text x="20" y="${mid + 22}" font-size="20">${note}</text>
     </g>
-    ${badge(160, top + 30)}
+    ${badge(160, mid)}
   </g>`;
 };
-const AXIS_Y = 12 + decays.length * DECAY_ROW + 8;
+const AXIS_Y = 12 + rates.length * DECAY_ROW + 4;
 const envelopes = svg({
   w: 640,
   h: AXIS_Y + 34,
-  label: `How fast each instrument fades. Each row shows its volume falling from full over the first second, from 0 to 1 s. ${decays.map((d) => `${d.name}: rate ${d.rate}.`).join(" ")} The higher the rate, the faster it drops.`,
+  label: `The same note, a square wave, faded at 4 different rates over its first second, from 0 to 1 s. ${rates.map((r) => `rate ${r.rate}: ${r.note}.`).join(" ")} The higher the rate, the sooner the wave shrinks to nothing.`,
   body: `
-  ${decays.map(decayRow).join("\n  ")}
+  ${rates.map(decayRow).join("\n  ")}
   <path d="M${DECAY_X} ${AXIS_Y}H${DECAY_X + DECAY_W}M${DECAY_X} ${AXIS_Y - 5}v10M${DECAY_X + DECAY_W / 2} ${AXIS_Y - 5}v10M${DECAY_X + DECAY_W} ${AXIS_Y - 5}v10" stroke-width="1.5"/>
   <g fill="${INK}" stroke="none" font-size="20">
     <text x="${DECAY_X}" y="${AXIS_Y + 30}" text-anchor="middle">0</text>

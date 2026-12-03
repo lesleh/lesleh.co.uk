@@ -144,34 +144,18 @@ const key = (note: number) => () => {
   return t;
 };
 
-// How long a note with this decay rate lasts before it falls to 1% of full volume, capped at 2 seconds.
-export const ringTime = (rate: number) => Math.min(2, Math.log(100) / rate);
-
-// One note of a sound, shaped by exp(-time * rate) and left to ring out.
-const decaying = (rate: number, gain: number, wave: (sampleRate: number) => Sound) => () => {
-  const length = ringTime(rate);
+// A middle-C square wave shaped by exp(-time * rate), left to ring until 1% of full volume or 2 seconds.
+export const decay = (rate: number) => {
+  const length = Math.min(2, Math.log(100) / rate);
   const t = new Track(audio().sampleRate, length);
-  const sound = wave(t.rate);
-  t.add(0, length, gain, (u) => sound(u) * Math.min(1, u * 333) * Math.exp(-u * rate));
+  const f = midi(60);
+  t.add(0, length, 0.3, (u) => square(u * f) * Math.min(1, u * 333) * Math.exp(-u * rate));
   return t;
 };
 
-const noiseFrom = (seed: number) => () => {
-  const next = thinNoise(seed);
-  return () => next();
-};
-
-// A middle-C square wave with any decay rate, for trying rates out.
-export const decay = (rate: number) => decaying(rate, 0.3, () => (u) => square(u * midi(72)))();
-
 // Each sound a drawing can play, by the name in its data-play attribute.
 export const sounds: Record<string, () => Track> = {
-  "decay-crash": decaying(3, 0.4, noiseFrom(0x3c6ef372)),
-  "decay-tune": decaying(5, 0.3, () => (u) => square(u * midi(84))),
-  "decay-bass": decaying(6, 0.6, () => (u) => triangle(u * midi(53))),
-  "decay-kick": decaying(16, 0.9, (sampleRate) => glide(160, 45, 0.08, sampleRate)),
-  "decay-chords": decaying(18, 0.25, () => (u) => square(u * midi(77), 0.25)),
-  "decay-hat": decaying(90, 0.3, noiseFrom(0x5be0cd19)),
+  ...Object.fromEntries([2, 5, 20, 80].map((rate) => [`rate-${rate}`, () => decay(rate)])),
   square: bar(tune),
   "thin-square": bar(chords),
   triangle: bar(bass),

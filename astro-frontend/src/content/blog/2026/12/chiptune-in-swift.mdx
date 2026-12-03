@@ -65,13 +65,15 @@ On its own, a wave plays at full volume until it stops. To make it sound plucked
 volume = exp(-time * rate)
 ```
 
-The rate is how fast the note dies away, and each instrument has its own. The crash rings on at 3, the tune and the bass are plucks at 5 and 6, and the hi-hat is gone almost before it starts, at 90. The same wave with a higher rate sounds shorter and harder. Press a row to hear each one.
+The rate is how fast the note dies away. Here's the same middle C at 4 different rates. At 2 it rings on, at 5 it fades like the tune's notes, and at 80 it's barely a note at all. Press a row to hear each one.
 
 <Playable>
   <Envelopes />
 </Playable>
 
-A note drops to half volume after 0.69 divided by the rate, so the tune's notes are at half volume after 0.14 seconds and the hi-hat's after 8 milliseconds. Try a rate of your own below. Letting go of the slider plays a middle C with it, and a rate of 1 gives you a note that outstays its welcome.
+Every instrument gets its own rate. The crash rings on at 3, the bass is a pluck at 6, the chords are shorter at 18, and the hi-hat is gone almost before it starts, at 90. A note drops to half volume after 0.69 divided by the rate, so that's 0.14 seconds for the tune and 8 milliseconds for the hi-hat.
+
+Try a rate of your own below. Letting go of the slider plays the note with it, and a rate of 1 gives you a note that outstays its welcome.
 
 <Decay />
 
