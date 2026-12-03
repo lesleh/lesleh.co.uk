@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" width="100%" role="img" aria-label="The 10 bars of the theme. Bars 1 to 4 play F, C, Dm and Bb (I, V, vi, IV), and bars 5 to 8 play them again. Bars 9 and 10 are the turnaround, Gm and C7 (ii, V7). An arrow runs from C7 back to the first F: C7 pulls back into F, and the loop starts again." fill="none" stroke="var(--illo-ink, #3b0d1a)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:2rem auto;padding:3%;box-sizing:border-box;border-radius:12px;background:var(--illo-paper, #fbf1e4)">
+<path d="M20 54V44H250V54M264 54V44H494V54M508 54V44H616V54" stroke-width="2"/>
+  <rect x="16" y="66" width="55" height="76" rx="8" fill="var(--illo-gold, #ffd166)" transform="rotate(-1.5 43.5 104)"/>
+  <rect x="77" y="66" width="55" height="76" rx="8" fill="var(--illo-gold, #ffd166)" transform="rotate(1 104.5 104)"/>
+  <rect x="138" y="66" width="55" height="76" rx="8" fill="var(--illo-gold, #ffd166)" transform="rotate(-0.5 165.5 104)"/>
+  <rect x="199" y="66" width="55" height="76" rx="8" fill="var(--illo-gold, #ffd166)" transform="rotate(1.5 226.5 104)"/>
+  <rect x="260" y="66" width="55" height="76" rx="8" fill="var(--illo-gold, #ffd166)" transform="rotate(-1.5 287.5 104)"/>
+  <rect x="321" y="66" width="55" height="76" rx="8" fill="var(--illo-gold, #ffd166)" transform="rotate(1 348.5 104)"/>
+  <rect x="382" y="66" width="55" height="76" rx="8" fill="var(--illo-gold, #ffd166)" transform="rotate(-0.5 409.5 104)"/>
+  <rect x="443" y="66" width="55" height="76" rx="8" fill="var(--illo-gold, #ffd166)" transform="rotate(1.5 470.5 104)"/>
+  <rect x="504" y="66" width="55" height="76" rx="8" fill="var(--illo-surface, #fff)" transform="rotate(-1.5 531.5 104)"/>
+  <rect x="565" y="66" width="55" height="76" rx="8" fill="var(--illo-surface, #fff)" transform="rotate(1 592.5 104)"/>
+  <path d="M592.5 152V188H43.5V160" stroke="var(--illo-accent, #af1440)" stroke-width="3"/>
+  <path d="M35.5 168l8-9 8 9" stroke="var(--illo-accent, #af1440)" stroke-width="3"/>
+  <g fill="var(--illo-ink, #3b0d1a)" stroke="none" text-anchor="middle">
+    <text x="135" y="34" font-size="20">4-bar pattern</text>
+    <text x="379" y="34" font-size="20">again</text>
+    <text x="562" y="34" font-size="20">turnaround</text>
+    <text x="43.5" y="102" font-size="22" font-weight="700">F</text>
+    <text x="43.5" y="128" font-size="20">I</text>
+    <text x="104.5" y="102" font-size="22" font-weight="700">C</text>
+    <text x="104.5" y="128" font-size="20">V</text>
+    <text x="165.5" y="102" font-size="22" font-weight="700">Dm</text>
+    <text x="165.5" y="128" font-size="20">vi</text>
+    <text x="226.5" y="102" font-size="22" font-weight="700">Bb</text>
+    <text x="226.5" y="128" font-size="20">IV</text>
+    <text x="287.5" y="102" font-size="22" font-weight="700">F</text>
+    <text x="287.5" y="128" font-size="20">I</text>
+    <text x="348.5" y="102" font-size="22" font-weight="700">C</text>
+    <text x="348.5" y="128" font-size="20">V</text>
+    <text x="409.5" y="102" font-size="22" font-weight="700">Dm</text>
+    <text x="409.5" y="128" font-size="20">vi</text>
+    <text x="470.5" y="102" font-size="22" font-weight="700">Bb</text>
+    <text x="470.5" y="128" font-size="20">IV</text>
+    <text x="531.5" y="102" font-size="22" font-weight="700">Gm</text>
+    <text x="531.5" y="128" font-size="20">ii</text>
+    <text x="592.5" y="102" font-size="22" font-weight="700">C7</text>
+    <text x="592.5" y="128" font-size="20">V7</text>
+  </g>
+  <g fill="var(--illo-accent, #af1440)" stroke="none" text-anchor="middle" font-size="20" font-weight="700">
+    <text x="320" y="224">C7 pulls back into F,</text>
+    <text x="320" y="250">and the loop starts again</text>
+  </g>
+</svg>

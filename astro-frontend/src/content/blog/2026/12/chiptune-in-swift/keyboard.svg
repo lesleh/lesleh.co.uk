@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="100%" role="img" aria-label="An octave of piano keys from middle C, labelled with MIDI note numbers. The white keys are C 60, D 62, E 64, F 65, G 67, A 69, B 71 and C 72. The black keys are 61, 63, 66, 68 and 70. 60 is middle C, and 69 is the A at 440 Hz. 12 notes up is an octave, at double the frequency." fill="none" stroke="var(--illo-ink, #3b0d1a)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:2rem auto;padding:3%;box-sizing:border-box;border-radius:12px;background:var(--illo-paper, #fbf1e4)">
+<rect x="40" y="90" width="70" height="200" rx="6" fill="var(--illo-surface, #fff)"/>
+  <rect x="110" y="90" width="70" height="200" rx="6" fill="var(--illo-surface, #fff)"/>
+  <rect x="180" y="90" width="70" height="200" rx="6" fill="var(--illo-surface, #fff)"/>
+  <rect x="250" y="90" width="70" height="200" rx="6" fill="var(--illo-surface, #fff)"/>
+  <rect x="320" y="90" width="70" height="200" rx="6" fill="var(--illo-surface, #fff)"/>
+  <rect x="390" y="90" width="70" height="200" rx="6" fill="var(--illo-shade, #ead9c4)"/>
+  <rect x="460" y="90" width="70" height="200" rx="6" fill="var(--illo-surface, #fff)"/>
+  <rect x="530" y="90" width="70" height="200" rx="6" fill="var(--illo-surface, #fff)"/>
+  <rect x="88" y="90" width="44" height="120" rx="5" fill="var(--illo-shade-strong, #d9c3a8)"/>
+  <rect x="158" y="90" width="44" height="120" rx="5" fill="var(--illo-shade-strong, #d9c3a8)"/>
+  <rect x="298" y="90" width="44" height="120" rx="5" fill="var(--illo-shade-strong, #d9c3a8)"/>
+  <rect x="368" y="90" width="44" height="120" rx="5" fill="var(--illo-shade-strong, #d9c3a8)"/>
+  <rect x="438" y="90" width="44" height="120" rx="5" fill="var(--illo-shade-strong, #d9c3a8)"/>
+  <path d="M75 52V82M425 52V82" stroke="var(--illo-accent, #af1440)"/>
+  <path d="M68 74l7 8 7-8M418 74l7 8 7-8" stroke="var(--illo-accent, #af1440)"/>
+  <path d="M75 304v14H565v-14" stroke-width="2"/>
+  <g fill="var(--illo-ink, #3b0d1a)" stroke="none" text-anchor="middle">
+    <text x="75" y="240" font-size="20" font-weight="700">C</text>
+    <text x="75" y="272" font-size="20">60</text>
+    <text x="145" y="240" font-size="20" font-weight="700">D</text>
+    <text x="145" y="272" font-size="20">62</text>
+    <text x="215" y="240" font-size="20" font-weight="700">E</text>
+    <text x="215" y="272" font-size="20">64</text>
+    <text x="285" y="240" font-size="20" font-weight="700">F</text>
+    <text x="285" y="272" font-size="20">65</text>
+    <text x="355" y="240" font-size="20" font-weight="700">G</text>
+    <text x="355" y="272" font-size="20">67</text>
+    <text x="425" y="240" font-size="20" font-weight="700">A</text>
+    <text x="425" y="272" font-size="20">69</text>
+    <text x="495" y="240" font-size="20" font-weight="700">B</text>
+    <text x="495" y="272" font-size="20">71</text>
+    <text x="565" y="240" font-size="20" font-weight="700">C</text>
+    <text x="565" y="272" font-size="20">72</text>
+    <text x="110" y="194" font-size="20">61</text>
+    <text x="180" y="194" font-size="20">63</text>
+    <text x="320" y="194" font-size="20">66</text>
+    <text x="390" y="194" font-size="20">68</text>
+    <text x="460" y="194" font-size="20">70</text>
+    <text x="320" y="352" font-size="20">12 notes up is an octave, at double the frequency</text>
+  </g>
+  <g fill="var(--illo-accent, #af1440)" stroke="none" font-weight="700" font-size="20">
+    <text x="40" y="40">middle C</text>
+    <text x="425" y="40" text-anchor="middle">A at 440 Hz</text>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="100%" role="img" aria-label="The 20-second theme as four lanes: tune, chords, bass and drums. They all play from 0 to 13 seconds. At 13 seconds, the breakdown, the tune, bass and drums stop, the chords switch to a softer sound, and a noise sweep rises. At 14 seconds, the drop, everything comes back." fill="none" stroke="var(--illo-ink, #3b0d1a)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:2rem auto;padding:3%;box-sizing:border-box;border-radius:12px;background:var(--illo-paper, #fbf1e4)">
+<rect x="130" y="52" width="318.5" height="34" rx="6" fill="var(--illo-blue, #8fd0f0)"/>
+  <rect x="473" y="52" width="147" height="34" rx="6" fill="var(--illo-blue, #8fd0f0)"/>
+  <rect x="130" y="102" width="318.5" height="34" rx="6" fill="var(--illo-gold, #ffd166)"/>
+  <rect x="448.5" y="102" width="24.5" height="34" rx="6" fill="var(--illo-surface, #fff)"/>
+  <rect x="473" y="102" width="147" height="34" rx="6" fill="var(--illo-gold, #ffd166)"/>
+  <rect x="130" y="152" width="318.5" height="34" rx="6" fill="var(--illo-pink, #f4a3b5)"/>
+  <rect x="473" y="152" width="147" height="34" rx="6" fill="var(--illo-pink, #f4a3b5)"/>
+  <rect x="130" y="202" width="318.5" height="34" rx="6" fill="var(--illo-shade-strong, #d9c3a8)"/>
+  <rect x="473" y="202" width="147" height="34" rx="6" fill="var(--illo-shade-strong, #d9c3a8)"/>
+  <path d="M448.5 236L473 202V236Z" fill="var(--illo-shade, #ead9c4)"/>
+  <path d="M448.5 40V258M473 40V258" stroke="var(--illo-accent, #af1440)" stroke-dasharray="2 7"/>
+  <path d="M130 28H620" stroke-width="1.5"/>
+  <path d="M130 23V33M179 23V33M228 23V33M277 23V33M326 23V33M375 23V33M424 23V33M473 23V33M522 23V33M571 23V33M620 23V33" stroke-width="1.5"/>
+  <g fill="var(--illo-ink, #3b0d1a)" stroke="none">
+    <text x="20" y="76" font-size="20" font-weight="700">Tune</text>
+    <text x="20" y="126" font-size="20" font-weight="700">Chords</text>
+    <text x="20" y="176" font-size="20" font-weight="700">Bass</text>
+    <text x="20" y="226" font-size="20" font-weight="700">Drums</text>
+    <text x="130" y="16" font-size="20" text-anchor="middle">0</text>
+    <text x="375" y="16" font-size="20" text-anchor="middle">10</text>
+    <text x="620" y="16" font-size="20" text-anchor="end">20 s</text>
+  </g>
+  <g fill="var(--illo-accent, #af1440)" stroke="none" font-size="20" font-weight="700">
+    <text x="440.5" y="284" text-anchor="end">13 s</text>
+    <text x="440.5" y="308" text-anchor="end">breakdown</text>
+    <text x="481" y="284">14 s</text>
+    <text x="481" y="308">drop</text>
+  </g>
+</svg>

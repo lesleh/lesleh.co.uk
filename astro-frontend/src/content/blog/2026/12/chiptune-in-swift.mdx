@@ -2,7 +2,15 @@
 title: The music in my cat videos is a Swift file
 description: The TikTok videos of my desktop cat have their own chiptune theme, and it's written note by note in Swift. Here's how the music works.
 date: "2026-12-03"
+image: ./chiptune-in-swift/timeline.png
 ---
+
+import Clicks from "./chiptune-in-swift/clicks.svg";
+import Keyboard from "./chiptune-in-swift/keyboard.svg";
+import Loop from "./chiptune-in-swift/loop.svg";
+import Mixing from "./chiptune-in-swift/mixing.svg";
+import Timeline from "./chiptune-in-swift/timeline.svg";
+import Waves from "./chiptune-in-swift/waves.svg";
 
 I've been making a pixel-art cat that lives on my Mac desktop. It's called Kitty in the repo and Critters on TikTok, because Kitty is a lame name for a video. The first video I posted was the cat on a plain background, with a generic sound TikTok picked for me, and it flopped. So I made a fancier one, with sound effects on the beat and a chiptune theme to go with it. That also flopped, but fuck it, I've done it now. Shout out to the 10 people who liked it, this post is for you.
 
@@ -22,6 +30,8 @@ for i in 0..<count {
 
 That's all mixing is. Two sounds at once is two sets of numbers added together. When the script writes the file, every sample goes through `tanh`, so stacked sounds round off instead of cracking.
 
+<Mixing />
+
 ## A handful of wave shapes
 
 Every instrument is built from the same few shapes the NES had to work with, which is why it sounds so 8 bit:
@@ -31,6 +41,8 @@ Every instrument is built from the same few shapes the NES had to work with, whi
 - a triangle wave, which is softer and rounder, for the bass
 - noise, which is just random numbers, for the drums
 - a sine wave for the kick drum
+
+<Waves />
 
 Each note also fades out, by multiplying the wave by a curve that drops away. A fast fade sounds like a pluck and a slow one rings on.
 
@@ -43,6 +55,8 @@ func midi(_ note: Int) -> Double { 440 * pow(2, Double(note - 69) / 12) }
 ```
 
 Note 69 is the A that orchestras tune to, at 440 Hz. Twelve notes up doubles the frequency, which is an octave.
+
+<Keyboard />
 
 So the whole score fits in a few arrays:
 
@@ -76,6 +90,8 @@ The noise comes from a tiny random number generator with a fixed starting value,
 
 Every video has its payoff at 14 seconds, and the music builds to it. At 13 seconds the drums, bass and tune stop, and the chords switch from the thin square wave to the softer triangle. A noise sweep rises underneath, and a snare roll gets louder into the drop. At 14 seconds there's a crash and everything comes back in.
 
+<Timeline />
+
 This turned out to be the most useful part for TikTok, because every video gets cut to it. The cat swats on the beat, the reveal goes on the drop, and the sound effects land in time with the music.
 
 ## Making it loop
@@ -84,11 +100,15 @@ TikTok replays videos on a loop, so the end has to lead back into the start. The
 
 The fix was to swap the last 2 bars for a turnaround, G minor then C7. C7 pulls hard towards F, which is where the track starts, and the tune climbs A, B flat, B into the C that opens bar 1. There's also a short noise rise in the last half-second, so every replay starts on the crash.
 
+<Loop />
+
 ## The clicks
 
 The bass clicked between notes. A speaker follows the numbers, so a sudden jump from one sample to the next jerks the speaker, and you hear that as a click. A triangle wave starts at its peak, so every bass note started with a jump, and every note was cut off mid-wave, which is another one. At bass note changes the samples jumped 35 times further than anywhere inside a note.
 
 The fix is a 3 millisecond fade at each end of every note. That's far too short to hear as a fade, but it's enough to stop the jump.
+
+<Clicks />
 
 ## Phone speakers
 
