@@ -5,11 +5,13 @@ date: "2026-12-03"
 image: ./chiptune-in-swift/timeline.png
 ---
 
+import Decay from "../../../../components/chiptune/decay.astro";
 import Mixer from "../../../../components/chiptune/mixer.astro";
 import Playable from "../../../../components/chiptune/playable.astro";
 import bass from "./chiptune-in-swift/bass.mp3";
 import chords from "./chiptune-in-swift/chords.mp3";
 import Clicks from "./chiptune-in-swift/clicks.svg";
+import Envelopes from "./chiptune-in-swift/envelopes.svg";
 import drums from "./chiptune-in-swift/drums.mp3";
 import transitions from "./chiptune-in-swift/transitions.mp3";
 import tune from "./chiptune-in-swift/tune.mp3";
@@ -55,7 +57,23 @@ Press a card to hear a bar of each one.
   <Waves />
 </Playable>
 
-Each note also fades out, by multiplying the wave by a curve that drops away. A fast fade sounds like a pluck and a slow one rings on.
+## Shaping each note
+
+On its own, a wave plays at full volume until it stops. To make it sound plucked, the script multiplies it by a number that shrinks as the note plays. This volume shape is called an envelope.
+
+```swift
+volume = exp(-time * rate)
+```
+
+The rate is how fast the note dies away, and each instrument has its own. The crash rings on at 3, the tune and the bass are plucks at 5 and 6, and the hi-hat is gone almost before it starts, at 90. The same wave with a higher rate sounds shorter and harder. Press a row to hear each one.
+
+<Playable>
+  <Envelopes />
+</Playable>
+
+A note drops to half volume after 0.69 divided by the rate, so the tune's notes are at half volume after 0.14 seconds and the hi-hat's after 8 milliseconds. Try a rate of your own below. Letting go of the slider plays a middle C with it, and a rate of 1 gives you a note that outstays its welcome.
+
+<Decay />
 
 ## Notes are numbers too
 

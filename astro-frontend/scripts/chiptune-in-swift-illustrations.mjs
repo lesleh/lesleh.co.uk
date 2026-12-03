@@ -335,7 +335,51 @@ const clicks = svg({
   </g>`,
 });
 
+// 7. How fast each instrument fades: exp(-time * rate) over the first second. Each row plays its sound.
+const decays = [
+  { id: "crash", name: "Crash", rate: 3, colour: SHADE },
+  { id: "tune", name: "Tune", rate: 5, colour: BLUE },
+  { id: "bass", name: "Bass", rate: 6, colour: PINK },
+  { id: "kick", name: "Kick", rate: 16, colour: SHADE_STRONG },
+  { id: "chords", name: "Chords", rate: 18, colour: GOLD },
+  { id: "hat", name: "Hi-hat", rate: 90, colour: SHADE_STRONG },
+];
+const DECAY_X = 200;
+const DECAY_W = 420;
+const DECAY_ROW = 60;
+const DECAY_H = 44;
+const decayRow = ({ id, name, rate, colour }, i) => {
+  const top = 12 + i * DECAY_ROW;
+  const base = top + 52;
+  const curve = [];
+  for (let x = 0; x <= DECAY_W; x += 2) curve.push([DECAY_X + x, base - DECAY_H * Math.exp((-x / DECAY_W) * rate)]);
+  return `<g data-play="decay-${id}" aria-label="Play the ${name.toLowerCase()}, which fades at rate ${rate}">
+    <rect x="0" y="${top}" width="640" height="${DECAY_ROW}" fill="none" stroke="none" pointer-events="all"/>
+    ${line([[DECAY_X, base], ...curve, [DECAY_X + DECAY_W, base]], `fill="${colour}" stroke-width="2"`)}
+    <g fill="${INK}" stroke="none">
+      <text x="20" y="${top + 26}" font-size="20" font-weight="700">${name}</text>
+      <text x="20" y="${top + 50}" font-size="20">rate ${rate}</text>
+    </g>
+    ${badge(160, top + 30)}
+  </g>`;
+};
+const AXIS_Y = 12 + decays.length * DECAY_ROW + 8;
+const envelopes = svg({
+  w: 640,
+  h: AXIS_Y + 34,
+  label: `How fast each instrument fades. Each row shows its volume falling from full over the first second, from 0 to 1 s. ${decays.map((d) => `${d.name}: rate ${d.rate}.`).join(" ")} The higher the rate, the faster it drops.`,
+  body: `
+  ${decays.map(decayRow).join("\n  ")}
+  <path d="M${DECAY_X} ${AXIS_Y}H${DECAY_X + DECAY_W}M${DECAY_X} ${AXIS_Y - 5}v10M${DECAY_X + DECAY_W / 2} ${AXIS_Y - 5}v10M${DECAY_X + DECAY_W} ${AXIS_Y - 5}v10" stroke-width="1.5"/>
+  <g fill="${INK}" stroke="none" font-size="20">
+    <text x="${DECAY_X}" y="${AXIS_Y + 30}" text-anchor="middle">0</text>
+    <text x="${DECAY_X + DECAY_W / 2}" y="${AXIS_Y + 30}" text-anchor="middle">0.5 s</text>
+    <text x="${DECAY_X + DECAY_W}" y="${AXIS_Y + 30}" text-anchor="end">1 s</text>
+  </g>`,
+});
+
 write(new URL("../src/content/blog/2026/12/chiptune-in-swift", import.meta.url), {
+  "envelopes.svg": envelopes,
   "mixing.svg": mixing,
   "waves.svg": waves,
   "keyboard.svg": keyboard,

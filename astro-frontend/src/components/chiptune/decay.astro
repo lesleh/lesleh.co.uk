@@ -1,0 +1,135 @@
+---
+// A card for trying decay rates: a slider, the volume curve it gives, and a button that plays a note with it.
+export interface Props {
+  rate?: number;
+}
+
+const { rate = 5 } = Astro.props;
+---
+
+<figure class="decay" data-decay data-rate={rate}>
+  <svg viewBox="0 0 480 190" role="img" aria-label="The volume of the note over its first second, for the chosen rate" data-decay-drawing>
+    <path data-curve fill="var(--illo-blue)" stroke="var(--illo-ink)" stroke-width="2.5" stroke-linejoin="round"></path>
+    <path
+      d="M40 150H460M40 145v10M250 145v10M460 145v10"
+      stroke="var(--illo-ink)"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      fill="none"></path>
+    <path data-half stroke="var(--illo-accent)" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round" fill="none"
+    ></path>
+    <text data-half-label fill="var(--illo-accent)" font-size="16" font-weight="700" y="22">half volume</text>
+    <g fill="var(--illo-ink)" font-size="16">
+      <text x="40" y="178" text-anchor="middle">0</text>
+      <text x="250" y="178" text-anchor="middle">0.5 s</text>
+      <text x="460" y="178" text-anchor="end">1 s</text>
+    </g>
+  </svg>
+  <div class="controls">
+    <button type="button" class="play" aria-label="Play a note with this rate" data-decay-play>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"></path></svg>
+    </button>
+    <input type="range" min="1" max="100" step="1" value={rate} aria-label="Decay rate" data-decay-rate />
+    <output class="readout" data-decay-readout></output>
+  </div>
+</figure>
+
+<style>
+  .decay {
+    margin: 2rem 0;
+    padding: 3%;
+    border-radius: 12px;
+    background: var(--illo-paper);
+    color: var(--illo-ink);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .play {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2.5px solid currentColor;
+    border-radius: 50%;
+    background: var(--illo-surface);
+    cursor: pointer;
+  }
+
+  .play svg {
+    width: 1.25rem;
+    fill: currentColor;
+  }
+
+  input[type="range"] {
+    flex: 1 1 8rem;
+    min-width: 0;
+    accent-color: var(--illo-accent);
+  }
+
+  .readout {
+    flex: 1 1 100%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .play:focus-visible,
+  input[type="range"]:focus-visible {
+    outline: 3px solid var(--illo-accent);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 40rem) {
+    .readout {
+      flex: 0 0 auto;
+      min-width: 17rem;
+    }
+  }
+</style>
+
+<script>
+  import { decay } from "./synth";
+
+  // The curve spans 1 second from x 40 to x 460, and full volume to silence from y 30 to y 150.
+  const x = (seconds: number) => 40 + 420 * seconds;
+  const y = (volume: number) => 150 - 120 * volume;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-decay]")) {
+    const slider = root.querySelector<HTMLInputElement>("[data-decay-rate]")!;
+    const readout = root.querySelector<HTMLOutputElement>("[data-decay-readout]")!;
+    const curve = root.querySelector<SVGPathElement>("[data-curve]")!;
+    const half = root.querySelector<SVGPathElement>("[data-half]")!;
+    const halfLabel = root.querySelector<SVGTextElement>("[data-half-label]")!;
+
+    const draw = () => {
+      const rate = Number(slider.value);
+      const points = Array.from({ length: 211 }, (_, i) => {
+        const seconds = i / 210;
+        return `${x(seconds).toFixed(1)} ${y(Math.exp(-seconds * rate)).toFixed(1)}`;
+      });
+      curve.setAttribute("d", `M40 150L${points.join("L")}L460 150Z`);
+      const halfTime = Math.LN2 / rate;
+      const halfX = x(Math.min(halfTime, 1));
+      half.setAttribute("d", `M${halfX} 30V150`);
+      halfLabel.setAttribute("x", String(halfX));
+      halfLabel.setAttribute("text-anchor", halfX > 380 ? "end" : halfX < 100 ? "start" : "middle");
+      const text = `Rate ${rate}: half volume after ${halfTime < 0.1 ? `${Math.round(halfTime * 1000)} ms` : `${halfTime.toFixed(2)} s`}`;
+      readout.textContent = text;
+      slider.setAttribute("aria-valuetext", text);
+    };
+
+    const play = () => decay(Number(slider.value)).play();
+
+    slider.addEventListener("input", draw);
+    // Letting go of the slider plays the new rate.
+    slider.addEventListener("change", play);
+    root.querySelector("[data-decay-play]")!.addEventListener("click", play);
+    draw();
+  }
+</script>
